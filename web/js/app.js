@@ -2,6 +2,7 @@ import { CAU, KIEU, NGUOI, NHOM, VUNG, theoId } from './cau.js';
 import { CHUC, NGAY, ngayNao } from './camnang.js';
 import { HINH_GIAY, svg } from './hinh.js';
 import { giamChuyenDong, hoaRoi, phaoGiay, rung, trong } from './hieu-ung.js';
+import { LOI_DUNG, TUA_DUNG, nguyHiem } from './an-toan.js';
 import { CAU_GIUA, GIUA, chiaTo, chuO, danhDau, danhHieu, demTet, docTo, doiO, gon, hangTrung, luc, nhomHopLe, tet } from './loto.js';
 import { HAN, MIEN, capGiay } from './giay.js';
 import { MAU, hoaHopLe } from './mau.js';
@@ -136,6 +137,14 @@ function nhay(ai) {
   for (const e of $('ho-hang').children) { e.classList.remove('nhay'); if (!ai || e.dataset.ai === ai) { void e.getBoundingClientRect(); e.classList.add('nhay'); } }
 }
 
+/** Trong ô tự viết có câu nói về tự hại: thôi đùa, chỉ còn lời nhắn. */
+function dungDua() {
+  $('hop-cau-hoi').replaceChildren(h('h2', { id: 'hop-cau-tua', tabindex: '-1' }, TUA_DUNG));
+  $('hop-cau-than').replaceChildren(h('p', {}, LOI_DUNG));
+  if (!$('hop-cau').open) $('hop-cau').showModal();
+  $('hop-cau-tua').focus({ preventScroll: true });
+}
+
 function moCau(i) {
   const x = to.o[i], cau = x.id ? theoId.get(x.id) : null, co = to.dau[i], dong = () => $('hop-cau').close();
   const doi = (tuy) => { const cu = to; to = doiO(to, i, tuy); if (to === cu) return; luuTo(); veO(); moCau(i); };
@@ -147,13 +156,14 @@ function moCau(i) {
     h('button', { class: 'nut chinh to', type: 'button', onclick: () => { dong(); danh(i, !co); } }, co ? 'Bỏ đánh dấu' : 'Nghe rồi, đánh dấu'),
     co ? null : h('button', { class: 'nut', type: 'button', onclick: () => doi({ nhom }) }, 'Đổi câu khác'),
     co ? null : h('details', {}, h('summary', {}, 'Tự viết câu nhà mình hay hỏi'),
-      h('form', { class: 'ghep', onsubmit: (e) => { e.preventDefault(); if (gon(tu.value)) doi({ tu: tu.value }); else tu.focus(); } }, h('label', { class: 'an', for: 'tu-viet' }, 'Câu tự viết'), tu, h('button', { class: 'nut', type: 'submit' }, 'Dùng'))),
+      h('form', { class: 'ghep', onsubmit: (e) => { e.preventDefault(); if (nguyHiem(tu.value)) dungDua(); else if (gon(tu.value)) doi({ tu: tu.value }); else tu.focus(); } }, h('label', { class: 'an', for: 'tu-viet' }, 'Câu tự viết'), tu, h('button', { class: 'nut', type: 'submit' }, 'Dùng'))),
   ].filter(Boolean));
   if (!$('hop-cau').open) $('hop-cau').showModal();
   $('hop-cau-tua').focus({ preventScroll: true });
 }
 
 async function moToAnh(tua) {
+  if (nguyHiem($('ten-to').value)) { dungDua(); return; }
   const kinh = tua.startsWith('KINH');
   if (kinh && amThanh) trong();
   const t = tet(new Date()), ten = gon($('ten-to').value, 30), nghe = to.o.map((_, i) => (to.dau[i] ? chuO(to, i) : null)).filter(Boolean);
@@ -203,6 +213,9 @@ async function raGiay() {
     const o = $(`o-${r.o}`).querySelector('input'); o.focus({ preventScroll: true }); o.closest('fieldset').scrollIntoView({ block: 'center' });
     return false;
   }
+  const dung = r.muc === 'dung';
+  $('kq-tua').textContent = dung ? TUA_DUNG : 'Đơn đã được duyệt';
+  if (dung) { $('kq-than').replaceChildren(h('p', { class: 'the' }, LOI_DUNG)); $('ly-khac').hidden = true; coGiay = true; return true; }
   const d = new Date(), ngay = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((x) => String(x).padStart(2, '0')).join('/');
   const moTa = `Giấy miễn trừ. Cấp cho ${r.ten}. Được miễn ${r.viec}. Lý do: ${r.ly} Hiệu lực: ${r.han}. Con dấu: ${r.dau.join(' ')}.`;
   try { $('kq-than').replaceChildren(await oAnh(veGiay(r, ngay, { hoa }), 'giay-mien-tru-tet.png', moTa, { giay: veGiay(r, ngay, { hoa, phan: 'giay' }), dau: veGiay(r, ngay, { phan: 'dau' }) })); }
@@ -218,9 +231,18 @@ $('giay-khac').addEventListener('click', () => { location.hash = '#giay'; });
 
 // ---------- Cẩm nang ----------
 
-const homNay = tet(new Date()), nayLa = homNay && homNay.con < 40 ? ngayNao(homNay.con) : -1;
-$('ngay').replaceChildren(...NGAY.map((x, i) => h('li', { class: i === nayLa ? 'nay' : null, 'aria-current': i === nayLa ? 'date' : null },
-  h('h3', {}, x.ten, i === nayLa ? h('span', { class: 'nhan' }, 'Hôm nay') : null), h('p', {}, x.se), h('p', { class: 'meo' }, h('b', {}, 'Mẹo: '), x.meo))));
+let ngayVe = '';
+/** Đếm ngược tới Tết và dấu "Hôm nay"; sang ngày mới thì vẽ lại, vì nhiều người để trang mở qua đêm. */
+function veNgay() {
+  const now = new Date(); if (now.toDateString() === ngayVe) return;
+  ngayVe = now.toDateString();
+  const homNay = tet(now), nayLa = homNay && homNay.con < 40 ? ngayNao(homNay.con) : -1;
+  $('tet-toi').textContent = demTet(now);
+  $('ngay').replaceChildren(...NGAY.map((x, i) => h('li', { class: i === nayLa ? 'nay' : null, 'aria-current': i === nayLa ? 'date' : null },
+    h('h3', {}, x.ten, i === nayLa ? h('span', { class: 'nhan' }, 'Hôm nay') : null), h('p', {}, x.se), h('p', { class: 'meo' }, h('b', {}, 'Mẹo: '), x.meo))));
+}
+veNgay(); setInterval(veNgay, 30_000);
+document.addEventListener('visibilitychange', veNgay);
 let chucAi = Object.keys(CHUC)[0], chucThu = 0;
 const veChuc = () => { const ds = CHUC[chucAi].cau; $('chuc').textContent = ds[chucThu % ds.length]; };
 $('o-chuc').replaceChildren(...chon('chuc-ai', Object.entries(CHUC).map(([id, x]) => ({ id, nhan: x.nhan }))));
@@ -232,7 +254,6 @@ $('chuc-chep').addEventListener('click', async () => {
 });
 veChuc();
 
-$('tet-toi').textContent = demTet(new Date());
 $('so-cau').textContent = CAU.length;
 $('cau-giua').textContent = CAU_GIUA;
 datHoa(hoa); veO({ chia: true }); luuTo();

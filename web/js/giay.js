@@ -1,4 +1,5 @@
 /** Giấy miễn trừ ngày Tết. Không có DOM. `dau`: chữ trên con dấu, mỗi phần tử một dòng. */
+import { nguyHiem } from './an-toan.js';
 import { gon } from './loto.js';
 
 export const MIEN = [
@@ -17,8 +18,9 @@ export const HAN = [{ id: 'nay', nhan: 'Hôm nay', chu: 'Trong hôm nay' }, { id
 
 const bam = (s) => { let n = 7; for (const k of s) n = (n * 31 + k.codePointAt(0)) >>> 0; return n; };
 
-/** `lan`: bấm "Lý do khác" bao nhiêu lần. Người dùng tự ghi lý do thì dùng lý do đó. */
+/** `lan`: bấm "Lý do khác" bao nhiêu lần. Người dùng tự ghi lý do thì dùng lý do đó. Trả { muc: 'dung' } nếu cần dừng đùa. */
 export function capGiay({ mien, han, ten, ly, lan = 0 }) {
+  if (nguyHiem(ten, ly)) return { muc: 'dung' };
   const m = MIEN.find((x) => x.id === mien), h = HAN.find((x) => x.id === han);
   if (!m) return { loi: 'Chọn việc muốn được miễn đã nhé.', o: 'mien' };
   if (!h) return { loi: 'Chọn thời hạn của giấy.', o: 'han' };

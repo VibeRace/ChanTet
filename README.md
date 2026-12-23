@@ -36,6 +36,7 @@ npm test
 | `web/js/hinh.js` | Hình vẽ họ hàng và biểu tượng, dùng chung cho SVG và Canvas |
 | `web/js/hieu-ung.js` | Hoa rơi, pháo giấy, tiếng trống; tôn trọng “Giảm chuyển động” |
 | `web/js/anh.js` | Vẽ ảnh bằng Canvas |
+| `web/js/an-toan.js` | Nhận ra câu nói về tự hại trong ô tự viết để thôi đùa và đưa lời nhắn; ba trang Chán Tết, Chán Việc, Chán Học dùng cùng danh sách từ |
 | `web/js/app.js` | Giao diện |
 | `test/anh-thu.html` | Vẽ thử ảnh, `web/mau.png` và biểu tượng (mở từ thư mục gốc) |
 
@@ -50,6 +51,7 @@ Thêm một dòng vào `web/js/cau.js`, kèm người hỏi và đủ ba câu đ
 
 ## Cần xem lại định kỳ
 
+- **Số khẩn cấp** trong `web/js/an-toan.js`: 113 và 115 dự kiến hợp nhất trong năm 2027.
 - **Ngày Tết** trong `web/js/loto.js` có tới 2028. Hết bảng thì trang thôi đếm ngược. Đừng lấy ngày từ lịch âm của trình duyệt: năm 2027 nó lệch một ngày.
 - **Số khẩn cấp** trong phần hỏi đáp: 113 và 115 dự kiến hợp nhất trong năm 2027.
 
