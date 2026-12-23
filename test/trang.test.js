@@ -53,3 +53,7 @@ test('hai theme đủ màu, chữ đủ tương phản, và màu trong style.css
   assert.equal(hoaHopLe('constructor'), 'mai');
   assert.equal(hoaHopLe('dao'), 'dao');
 });
+
+test('gửi lại khi đang ở sẵn màn hình kết quả (tải lại trang, bấm Back) vẫn ra kết quả', () => {
+  assert.ok(app.includes("toi('#to-giay')")); assert.ok(!app.includes("location.hash = '#to-giay'"));
+});

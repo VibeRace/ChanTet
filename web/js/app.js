@@ -50,6 +50,8 @@ function doiTrang({ dau = false } = {}) {
   if (raGiay) $('kq-tua').focus({ preventScroll: true });
 }
 addEventListener('hashchange', () => doiTrang());
+/** Đang ở đúng hash đó (tải lại trang, hoặc bấm Back về) thì không có hashchange, nên phải tự đổi trang. */
+const toi = (hash) => { if (location.hash === hash) doiTrang(); else location.hash = hash; };
 
 // ---------- Theme hoa mai, hoa đào ----------
 
@@ -225,7 +227,7 @@ async function raGiay() {
   return true;
 }
 don.addEventListener('input', () => { $('loi').textContent = ''; });
-don.addEventListener('submit', async (e) => { e.preventDefault(); lan = 0; if (await raGiay()) location.hash = '#to-giay'; });
+don.addEventListener('submit', async (e) => { e.preventDefault(); lan = 0; if (await raGiay()) toi('#to-giay'); });
 $('ly-khac').addEventListener('click', () => { lan++; raGiay(); });
 $('giay-khac').addEventListener('click', () => { location.hash = '#giay'; });
 
