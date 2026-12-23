@@ -1,0 +1,31 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style>
+<!-- Vẽ thử ảnh để xem bằng mắt: /test/anh-thu.html?kinh (mở từ thư mục gốc của repo). ?og là web/mau.png, ?icon là web/icon-180.png. Trang này không được đăng. -->
+<script type="module">
+import { veGiay, veTo } from '../web/js/anh.js';
+import { capGiay } from '../web/js/giay.js';
+import { HINH, veHinh } from '../web/js/hinh.js';
+const o = ['cuoi', 'luong', 'map', 'o-to', null, 'an-them', 'nghe', 'hay-khoc', 'mot-ly'].map((id) => id && { id });
+const to = (...d) => ({ o, dau: Array.from({ length: 9 }, (_, i) => d.includes(i)), kinh: 1 });
+const T = { ten: 'Minh', tet: 'Tết Đinh Mùi 2027', kinhLuc: '19:42, mùng 2 Tết' }, q = location.search.slice(1);
+const dai = to(0, 4, 8, 5); dai.o = o.map((x) => x && { tu: 'WWWWWWW mmmmmmmmmmmm nghiêng nghiêng nghi' });
+const og = () => {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1200; c.height = 630;
+  const g = x.createLinearGradient(0, 0, 1200, 630); g.addColorStop(0, '#b3201f'); g.addColorStop(1, '#7d1213'); x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
+  x.fillStyle = '#ffcf4a'; x.font = '800 96px system-ui'; x.fillText('Chán Tết', 60, 150);
+  x.fillStyle = '#fff'; x.font = '600 40px system-ui'; x.fillText('nhưng vẫn về.', 64, 212);
+  x.fillStyle = '#ffe9c9'; x.font = '500 34px system-ui'; ['Lô tô những câu họ hàng', 'chắc chắn sẽ hỏi, kèm giấy', 'miễn trừ có đóng dấu.'].forEach((t, i) => x.fillText(t, 64, 300 + i * 46));
+  const dan = (v, cx, cy, w, r) => { x.save(); x.translate(cx, cy); x.rotate(r); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 36; const h = (w * v.height) / v.width; x.drawImage(v, -w / 2, -h / 2, w, h); x.restore(); };
+  ['ba', 'bac-gai', 'chu', 'co'].forEach((k, i) => veHinh(x, k, 48 + i * 98, 500, 132));
+  dan(veGiay(capGiay({ mien: 'cuoi', han: 'ca', ten: 'Minh' }), '06/02/2027'), 1006, 372, 350, 0.07);
+  dan(veTo(to(0, 4, 8, 1, 5), T), 692, 312, 376, -0.04);
+  return c;
+};
+const hinh = () => { const c = document.createElement('canvas'), x = c.getContext('2d'), ds = Object.keys(HINH); c.width = 1190; c.height = 560; x.fillStyle = '#fffdf7'; x.fillRect(0, 0, 1190, 560); ds.forEach((k, i) => { veHinh(x, k, 15 + (i % 7) * 168, 10 + Math.floor(i / 7) * 185, 150); x.fillStyle = '#000'; x.font = '15px system-ui'; x.fillText(k, 60 + (i % 7) * 168, 178 + Math.floor(i / 7) * 185); }); return c; };
+const icon = () => { const c = document.createElement('canvas'), i = new Image(); c.width = c.height = 500; i.onload = () => { const x = c.getContext('2d'); x.fillStyle = '#b3201f'; x.fillRect(0, 0, 500, 500); x.drawImage(i, 0, 0, 500, 500); }; i.src = '../web/icon.svg'; return c; };
+const D = { ...T, hoa: 'dao' };
+const M = {
+  daokinh: () => veTo(to(0, 4, 8, 1, 5), D), daogiay: () => veGiay(capGiay({ mien: 'an', han: 'ba', ten: 'Minh' }), '06/02/2027', { hoa: 'dao' }),
+  moi: () => veTo({ ...to(4), kinh: null }, { tet: T.tet }), kinh: () => veTo(to(0, 4, 8, 1, 5), T), het: () => veTo(to(0, 1, 2, 3, 4, 5, 6, 7, 8), T), dai: () => veTo(dai, { ...T, ten: 'W'.repeat(30) }),
+  giay: () => veGiay(capGiay({ mien: 'cuoi', han: 'ca', ten: 'Minh' }), '06/02/2027'), giaydai: () => veGiay(capGiay({ mien: 'luong', han: 'ca', ten: 'Nguyễn Hoàng Bảo Trân Thị Mỹ Lệ', ly: 'Lý do tự ghi rất dài để xem chữ có đè lên con dấu ở góc dưới bên phải hay không nha' }), '06/02/2027'), og, icon, hinh };
+document.body.append(M[q]());
+</script>

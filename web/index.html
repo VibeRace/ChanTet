@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Trang không được phép gửi dữ liệu đi đâu: connect-src 'none'. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Chán Tết: lô tô họ hàng và giấy miễn trừ</title>
+<link rel="canonical" href="https://viberace.github.io/ChanTet/">
+<meta name="description" content="Chán Tết, nhưng vẫn về. Chơi lô tô với những câu họ hàng chắc chắn sẽ hỏi, xem sẵn câu trả lời, và xin giấy miễn trừ có đóng dấu. Không cài đặt, không gửi dữ liệu đi đâu.">
+<meta property="og:title" content="Chán Tết, nhưng vẫn về">
+<meta property="og:description" content="Lô tô những câu họ hàng ba miền chắc chắn sẽ hỏi. Đủ ba câu một hàng là kinh.">
+<meta property="og:url" content="https://viberace.github.io/ChanTet/">
+<meta property="og:image" content="https://viberace.github.io/ChanTet/mau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tờ lô tô họ hàng đã kinh, cạnh một tờ giấy miễn trừ đóng dấu">
+<meta property="og:site_name" content="Chán Tết">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#b3201f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="khung dau">
+    <a class="ten" href="#lo-to"><img id="logo" src="icon.svg" alt="" width="30" height="30">Chán Tết</a>
+    <nav aria-label="Trang"><a id="tab-loto" href="#lo-to">Lô tô</a><a id="tab-giay" href="#giay">Giấy miễn trừ</a><a id="tab-cam" href="#cam-nang">Cẩm nang</a></nav>
+    <div id="doi-hoa" role="group" aria-label="Chọn hoa"></div>
+  </div>
+</header>
+
+<main class="khung">
+  <section id="trang-loto">
+    <h1>Lô tô họ hàng</h1>
+    <p class="mo">Nghe câu nào thì bấm vào câu đó. Đủ ba câu một hàng là <b>kinh</b>. Bí câu trả lời thì bấm vào ô để xem gợi ý.</p>
+    <div id="ho-hang" aria-hidden="true"></div>
+    <div class="ban">
+      <div id="goc-hoa" aria-hidden="true"></div>
+      <p id="tet-toi" class="tet-toi"></p>
+      <div id="to" role="group" aria-label="Tờ lô tô"></div>
+      <div class="ban-chan">
+        <p id="dem" role="status"></p>
+        <button id="khoe" class="nut vang" type="button">Khoe tờ này</button>
+      </div>
+    </div>
+    <div class="hai-nut">
+      <button id="ru" class="nut chinh" type="button">Rủ cả nhà chơi</button>
+      <button id="to-moi" class="nut" type="button">Đổi tờ mới</button>
+    </div>
+    <div class="the">
+      <div class="o"><label for="ten-to">Tên trên tờ <span class="mo">(tùy chọn)</span></label><input id="ten-to" type="text" maxlength="30" autocomplete="off" placeholder="vd: Minh"></div>
+      <fieldset><legend>Loại câu hỏi muốn chơi</legend><div id="nhom" class="nhom"></div><p class="mo nho">Loại nào nghe không vui thì bỏ ra, tờ của bạn sẽ không có câu đó nữa.</p></fieldset>
+      <label class="gat"><input id="am" type="checkbox">Đánh trống khi kinh</label>
+    </div>
+  </section>
+
+  <section id="trang-giay" hidden>
+    <form id="don" novalidate>
+      <h1>Giấy miễn trừ ngày Tết</h1>
+      <p class="mo">Chọn việc muốn được miễn, nhận giấy có đóng dấu để gửi vào nhóm gia đình.</p>
+      <div class="the">
+        <fieldset><legend>Xin miễn việc gì?</legend><div id="o-mien" class="chon"></div></fieldset>
+        <fieldset><legend>Trong bao lâu?</legend><div id="o-han" class="chon ba"></div></fieldset>
+        <div class="o"><label for="ten">Cấp cho ai? <span class="mo">(tùy chọn)</span></label><input id="ten" name="ten" type="text" maxlength="30" autocomplete="off" placeholder="vd: Minh"></div>
+        <div class="o"><label for="ly">Lý do <span class="mo">(để trống thì ban cứu trợ nghĩ giúp)</span></label><input id="ly" name="ly" type="text" maxlength="80" autocomplete="off" placeholder="vd: Còn phải lái xe về"></div>
+        <p id="loi" class="loi" role="alert"></p>
+        <button class="nut chinh to" type="submit">Xin giấy</button>
+      </div>
+    </form>
+    <div id="kq" hidden>
+      <h1 id="kq-tua" tabindex="-1">Đơn đã được duyệt</h1>
+      <div id="kq-than"></div>
+      <div class="hai-nut">
+        <button id="ly-khac" class="nut" type="button">Lý do khác</button>
+        <button id="giay-khac" class="nut" type="button">Xin giấy khác</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="trang-cam" hidden>
+    <h1>Cẩm nang ngày Tết</h1>
+    <p class="mo">Lời chúc để dùng ngay, và những chuyện hay gặp theo từng ngày.</p>
+    <div class="the">
+      <h2>Chúc trước, đỡ bị hỏi</h2>
+      <fieldset><legend>Chúc ai?</legend><div id="o-chuc" class="chon"></div></fieldset>
+      <blockquote id="chuc" aria-live="polite"></blockquote>
+      <div class="hai-nut"><button id="chuc-chep" class="nut chinh" type="button">Chép lời chúc</button><button id="chuc-khac" class="nut" type="button">Câu khác</button></div>
+    </div>
+    <h2>Mùng nào chuyện nấy</h2>
+    <ol id="ngay" class="ngay"></ol>
+  </section>
+
+  <section id="hoi-dap" aria-labelledby="hd-tua">
+    <h2 id="hd-tua">Hỏi đáp</h2>
+    <details>
+      <summary>Chơi lô tô họ hàng thế nào?</summary>
+      <p>Mỗi người mở trang trên điện thoại của mình và được chia một tờ khác nhau, từ <span id="so-cau"></span> câu hay gặp. Nghe ai hỏi câu nào thì bấm ô đó rồi đánh dấu. Ô giữa “<span id="cau-giua"></span>” giống nhau ở mọi tờ, về tới nơi thì bấm. Ai đủ ba ô thẳng hàng trước (ngang, dọc hoặc chéo) thì hô “Kinh!”. Ảnh có ghi giờ kinh để khỏi cãi nhau.</p>
+    </details>
+    <details>
+      <summary>Có luật cấm gì không?</summary>
+      <p>Không được mớm lời để người khác hỏi đúng câu trên tờ của mình. Cũng đừng để người hỏi thấy buồn: phần lớn là hỏi vì thương mà không biết bắt chuyện thế nào. Kinh rồi thì ngồi lại nói chuyện thêm một lúc.</p>
+    </details>
+    <details>
+      <summary>Hoa rơi, pháo giấy làm tôi chóng mặt?</summary>
+      <p>Bật “Giảm chuyển động” trong cài đặt trợ năng của điện thoại, trang sẽ bỏ hết hiệu ứng bay. Tiếng trống mặc định tắt, bật ở cuối trang lô tô.</p>
+    </details>
+    <details>
+      <summary>Có câu nghe không vui thì sao?</summary>
+      <p>Bỏ cả loại câu đó ở phần “Loại câu hỏi muốn chơi”, hoặc bấm vào ô rồi chọn “Đổi câu khác”. Tụi mình cố ý không đưa vào câu nào về sinh con, bệnh tật hay chuyện đổ vỡ.</p>
+    </details>
+    <details>
+      <summary>Dữ liệu của tôi có bị gửi đi đâu không?</summary>
+      <p>Không. Tờ lô tô, tên và câu tự viết chỉ nằm trong trình duyệt của bạn, trang tự chặn mọi kết nối gửi dữ liệu ra ngoài. Không có tài khoản, quảng cáo hay công cụ đếm lượt xem. Trang đặt trên GitHub Pages, nên GitHub vẫn thấy địa chỉ IP khi bạn mở trang, như với mọi trang web khác. Xóa dữ liệu duyệt web hoặc dùng cửa sổ ẩn danh thì tờ lô tô sẽ mất.</p>
+    </details>
+    <details>
+      <summary>Giấy miễn trừ có giá trị không?</summary>
+      <p>Tùy vào độ dễ tính của người nhận. Riêng giấy miễn uống thì mong cả nhà tôn trọng thật: đã uống rượu bia thì không lái xe.</p>
+    </details>
+    <details>
+      <summary>Tết này thấy nặng nề thật thì sao?</summary>
+      <p>Không phải ai cũng thấy Tết vui, và điều đó không có gì sai. Hãy nhắn cho một người bạn tin. Cần người lắng nghe thì gọi đường dây Ngày Mai 096 306 1414 (13:00–20:30, thứ Tư đến Chủ nhật, dịp Tết có thể thay đổi). Đang nguy cấp thì gọi 113 hoặc 115.</p>
+    </details>
+    <details>
+      <summary>Góp câu hỏi nhà mình hay nghe ở đâu?</summary>
+      <p>Viết tại <a href="https://github.com/VibeRace/ChanTet/issues">trang góp ý trên GitHub</a> (cần tài khoản GitHub). Mã nguồn mở theo giấy phép MIT.</p>
+    </details>
+    <details>
+      <summary>Ai làm trang này?</summary>
+      <p><a href="https://viberace.github.io/">VibeRace</a>, chuỗi mini-app nhỏ làm cùng AI: miễn phí, riêng tư, không ép ai chạy đua. Đây là Tập #03, sau <a href="https://viberace.github.io/ChanChay/">Chán Chạy</a> và <a href="https://viberace.github.io/ChanDu/">Chán Đú</a>.</p>
+    </details>
+  </section>
+
+  <footer class="mo nho">
+    <p>Chán Tết, nhưng vẫn về. Trang mở cho vui, dữ liệu nằm trong trình duyệt này.</p>
+    <p>Chán Tết 1.0 · <a href="https://viberace.github.io/">VibeRace</a> · <a href="https://github.com/VibeRace/ChanTet">Mã nguồn</a> · Giấy phép MIT</p>
+  </footer>
+</main>
+
+<dialog id="hop-cau" aria-labelledby="hop-cau-tua"><div id="hop-cau-hoi"><h2 id="hop-cau-tua"></h2></div><div id="hop-cau-than"></div><button class="nut" type="button" data-dong>Đóng</button></dialog>
+<dialog id="hop-anh" aria-labelledby="hop-anh-tua"><h2 id="hop-anh-tua" tabindex="-1"></h2><p id="danh-hieu" hidden></p><div id="hop-anh-than"></div><button class="nut" type="button" data-dong>Đóng</button></dialog>
+<div id="bao" role="status" hidden></div>
+<noscript><p class="khung">Trang này cần JavaScript để chơi.</p></noscript>
+</body>
+</html>
